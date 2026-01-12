@@ -1,273 +1,259 @@
-# Sistema de Análise SESA - Analytics e Relatórios
+# Sistema de Análise SESA v2.0 - Analytics Modular
 
 ## 📊 Visão Geral
 
-Sistema completo de ETL e visualização para análise de performance digital da Secretaria da Saúde do Ceará (SESA). Processa dados do Google Analytics e arquivos de conteúdo, gerando relatórios interativos, dashboards e apresentações executivas.
+Sistema **completamente refatorado** de ETL e visualização para análise de performance digital da Secretaria da Saúde do Ceará (SESA). Nova arquitetura modular, configuração centralizada e interface simplificada para execução anual automática.
 
-## 🚀 Implementações Recentes
+### ✨ Novidades da Versão 2.0
 
-### ✅ Sistema Parametrizado por Ano
-- **Detecção automática**: O ano é extraído automaticamente das linhas 8-9 do CSV do Google Analytics
-- **Suporte a múltiplos anos**: Pode processar dados de qualquer ano (2024, 2025, 2026...)
-- **Compatibilidade futura**: Pronto para usar com exportações futuras do GA
+- **🏗️ Arquitetura Modular**: Código organizado em módulos especializados
+- **⚙️ Configuração Centralizada**: Todos os parâmetros configuráveis em um local
+- **🔧 Sistema Reutilizável**: Pronto para execução automática todos os anos
+- **📱 Interface Simplificada**: Script principal único com comandos intuitivos
+- **🎨 Visualizações Avançadas**: Módulo dedicado para gráficos profissionais
+- **🚀 Pipeline Otimizado**: ETL robusto com validação e recuperação de erros
+- **📊 Relatórios Modernos**: Dashboard interativo e apresentação executiva
 
-### ✅ Web Scraping de Títulos Reais
-- **Captura automática**: Busca os títulos reais das pautas no site usando a classe `-bold`
-- **Top 20 pautas**: Prioriza as mais visualizadas para otimizar performance
-- **Fallback inteligente**: Usa h1, h2 ou title caso não encontre a classe específica
-- **Tratamento de erros**: Timeout e recuperação automática
-
-### ✅ Apresentação Executiva (Reveal.js)
-- **Slides profissionais**: Apresentação completa com insights principais
-- **Gráficos integrados**: Visualizações geradas automaticamente
-- **Identidade visual**: Cores e tipografia do governo
-- **Navegação interativa**: Controles de apresentação avançados
-
-## 📁 Estrutura do Sistema
+## 📁 Nova Estrutura Organizada
 
 ```
 analise-sesa-2025/
-├── orquestrar.py               # 🎯 SCRIPT ORQUESTRADOR (PRINCIPAL)
-├── etl_sesa.py                 # ETL principal (parametrizado)
-├── gerar_relatorio.py          # Gerador de relatórios HTML
-├── gerar_dashboard.py          # Dashboard interativo standalone
-├── gerar_apresentacao.py       # Apresentação reveal.js
-├── gerar_main_page.py          # Página principal com modals
-├── requirements.txt            # Dependências Python
-├── README.md                   # Documentação completa
-├── portal_sesa_2025.html       # Página principal (resultado)
-├── relatorio_sesa_2025.html    # Relatório completo
-├── dashboard_sesa_2025.html    # Dashboard standalone
-├── apresentacao_sesa_2025.html # Apresentação executiva
-└── Dados Brutos/
-    ├── Páginas_e_telas_*.csv   # Export do Google Analytics
-    └── *_CONTEÚDO.csv          # Arquivo de metadados
+├── main.py                     # 🎯 SCRIPT PRINCIPAL (NOVO!)
+├── config/                     # ⚙️ Configurações centralizadas
+│   ├── __init__.py
+│   └── settings.py             # Todas as configurações do sistema
+├── src/                        # 📦 Código fonte modular
+│   ├── etl/                    # 🔄 Pipeline ETL modular
+│   │   ├── base.py             # Classes base e utilitários
+│   │   ├── loader.py           # Carregamento inteligente de dados
+│   │   ├── processor.py        # Processamento e limpeza avançada
+│   │   ├── exporter.py         # Exportação estruturada
+│   │   └── pipeline.py         # Orquestração completa
+│   ├── visualizations/         # 📊 Geração de gráficos
+│   │   └── charts.py           # Visualizações centralizadas
+│   ├── reports/                # 📄 Geradores de relatórios
+│   │   ├── base.py             # Classe base para relatórios
+│   │   ├── report_generator.py # Relatório HTML completo
+│   │   ├── dashboard_generator.py # Dashboard interativo
+│   │   └── presentation_generator.py # Apresentação executiva
+├── data/                       # 💾 Dados do sistema
+│   ├── raw/                    # Dados brutos (CSV do GA)
+│   └── processed/              # Dados processados
+├── output/                     # 📤 Arquivos gerados
+├── requirements.txt            # 📋 Dependências atualizadas
+└── README.md                   # 📖 Esta documentação
 ```
 
-## 🔧 Como Usar
+## 🚀 Execução Simplificada
 
-### 🎯 **Execução Automática (Recomendado)**
-
-O **script orquestrador** executa todo o pipeline automaticamente:
+### 🎯 **Uso Básico (Mais Simples)**
 
 ```bash
-# Execução completa automática
-python3 orquestrar.py
-
-# Para ano específico (detecta automaticamente se não especificado)
-python3 orquestrar.py --ano 2026
-
-# Com arquivos específicos
-python3 orquestrar.py --arquivo-ga "Dados Brutos/GA_2026.csv" --arquivo-conteudo "Dados Brutos/2026_CONTEUDO.csv"
-```
-
-### ⚙️ **Execução Parcial**
-
-```bash
-# Apenas ETL
-python3 orquestrar.py --etl-only
-
-# Apenas relatórios (requer dados já processados)
-python3 orquestrar.py --reports-only
-
-# Ajuda completa
-python3 orquestrar.py --help
-```
-
-### 🔧 **Execução Manual (Scripts Individuais)**
-
-#### 1. ETL Básico (Ano Automático)
-```bash
-python3 etl_sesa.py
-```
-- Detecta automaticamente o ano do arquivo GA
-- Processa com configurações padrão
-
-#### 2. ETL Parametrizado
-```bash
-python3 etl_sesa.py [arquivo_ga] [arquivo_conteudo] [ano]
-```
-
-**Exemplo:**
-```bash
-python3 etl_sesa.py "Dados Brutos/GA_2026.csv" "Dados Brutos/2026_CONTEUDO.csv" 2026
-```
-
-#### 3. Geração Manual Completa
-```bash
-# 1. Executar ETL
-python3 etl_sesa.py
-
-# 2. Gerar apresentação
-python3 gerar_apresentacao.py
-
-# 3. Gerar página principal
-python3 gerar_main_page.py
-```
-
-### 4. Visualização
-```bash
-# Iniciar servidor local
-python3 -m http.server 8000
-
-# Acessar portal principal: http://localhost:8000/portal_sesa_2025.html
-```
-
-## 🎯 **Script Orquestrador - Funcionalidades**
-
-### ✅ **Verificações Automáticas**
-- **Dependências**: Verifica se todos os scripts existem
-- **Arquivos de entrada**: Localiza automaticamente arquivos GA e conteúdo
-- **Validação**: Confirma estrutura correta antes da execução
-
-### 📊 **Modos de Execução**
-- **Pipeline completo**: ETL + Apresentação + Portal (padrão)
-- **Apenas ETL**: Processa dados sem gerar relatórios
-- **Apenas relatórios**: Gera visualizações (requer dados processados)
-
-### 📝 **Logs Detalhados**
-- **Timestamps**: Acompanha tempo de execução de cada etapa
-- **Status em tempo real**: Feedback visual do progresso
-- **Verificação final**: Lista arquivos gerados e tamanhos
-- **Instruções de acesso**: Comandos para visualizar resultados
-
-### 🔧 **Flexibilidade**
-- **Detecção automática de ano**: Lê período do arquivo GA
-- **Parâmetros opcionais**: Permite especificar arquivos e ano
-- **Tolerância a falhas**: Continua execução mesmo com erros não críticos
-- **Diretório configurável**: Pode executar em qualquer pasta
-
-## 📋 Pré-requisitos
-
-### Dependências Python
-```bash
-# Instalação automática
+# Instalação única
 pip install -r requirements.txt
 
-# Ou instalação manual
-pip install pandas numpy matplotlib wordcloud requests beautifulsoup4
+# Execução completa (ETL + Relatórios)
+python main.py
+
+# Pronto! Todos os relatórios gerados em /output
 ```
 
-### Estrutura dos Arquivos de Entrada
+### ⚙️ **Comandos Disponíveis**
 
-#### Google Analytics CSV
-- **Localização**: Linhas 8-9 devem conter o período (YYYYMMDD)
-- **Colunas esperadas**: caminho_pagina, visualizacoes, usuarios_ativos, etc.
-- **Formato**: Export padrão do GA4 para páginas e telas
-
-#### Arquivo de Conteúdo CSV
-- **Colunas obrigatórias**: Data, Pauta, Área, Repórter, Tema
-- **Formato data**: DD/MM (ano será assumido como o do GA)
-- **Encoding**: UTF-8
-
-## 🎯 Funcionalidades
-
-### 1. ETL Avançado
-- **Deduplicação inteligente**: Remove URLs similares (85% threshold)
-- **Normalização**: Padroniza nomes de reporters e áreas
-- **Web scraping**: Captura títulos reais das pautas
-- **Vinculação**: Conecta dados GA com metadados (score-based matching)
-
-### 2. Relatórios Interativos
-- **Página principal**: Hub central com acesso a todos os recursos
-- **Relatório completo**: Análise detalhada com tabelas e estatísticas
-- **Dashboard**: Visualizações interativas com gráficos e wordclouds
-- **Apresentação**: Slides executivos para reuniões
-
-### 3. Visualizações
-- **Gráficos de barras**: Rankings de performance
-- **Análise temporal**: Evolução mensal
-- **Nuvem de palavras**: Temas mais relevantes
-- **Métricas consolidadas**: KPIs principais
-
-## 🔍 Outputs do Sistema
-
-### Arquivos de Dados Processados
-```
-dados_processados.csv           # Dataset principal vinculado
-ranking_mais_vistas.csv         # Top pautas por visualizações
-ranking_mais_eventos.csv        # Top pautas por engajamento
-analise_por_mes.csv            # Performance mensal
-analise_por_area.csv           # Performance por área
-estatisticas_gerais.csv        # Métricas consolidadas
-```
-
-### Arquivos HTML Gerados
-```
-portal_sesa_2025.html          # Página principal
-relatorio_sesa_2025.html       # Relatório completo
-dashboard_sesa_2025.html       # Dashboard standalone
-apresentacao_sesa_2025.html    # Apresentação reveal.js
-```
-
-## 🎨 Identidade Visual
-
-### Cores Oficiais
-- **Verde primário**: #00b894
-- **Verde secundário**: #27ae60
-- **Laranja destaque**: #fd7900
-- **Verde claro**: #d1f2eb
-- **Cinza texto**: #485564
-
-### Tipografia
-- **Fonte principal**: Kanit (Google Fonts)
-- **Pesos**: 300, 400, 500, 600, 700
-
-## 🚀 Próximas Expansões
-
-### ⚡ **Automação Avançada**
-- **Agendamento**: Execução automática mensal/trimestral
-- **Monitoramento**: Alertas por email/Slack para falhas
-- **Versionamento**: Backup automático de dados anteriores
-- **Deploy**: Publicação automática em servidor web
-
-### 📊 **Para Outros Anos (2024, 2026...)**
-1. **Preparar arquivos de entrada** no mesmo formato
-2. **Executar orquestrador**: `python3 orquestrar.py --ano 2026`
-3. **Verificar resultados** através dos logs automáticos
-
-### 🎨 **Customizações Possíveis**
-- **Novos tipos de gráfico**: Incluir mapas, heatmaps
-- **Filtros avançados**: Por período, área, reporter  
-- **Exportação**: PDF, Excel, PowerPoint
-- **API**: Endpoint para consultas dinâmicas
-- **Dashboard em tempo real**: Atualização automática
-
-## 📞 Suporte
-
-### 🚀 **Início Rápido**
 ```bash
-# Clone ou baixe o projeto
-cd analise-sesa-2025/
+# Ano específico
+python main.py --year 2026
 
-# Instale dependências
-pip install pandas numpy matplotlib wordcloud requests beautifulsoup4
+# Apenas ETL (processamento de dados)
+python main.py --etl-only
 
-# Coloque os arquivos na pasta Dados Brutos/
-# - Páginas_e_telas_*.csv (Google Analytics)
-# - *_CONTEÚDO.csv (Metadados)
+# Apenas relatórios (se dados já processados)
+python main.py --reports-only
 
-# Execute o orquestrador
-python3 orquestrar.py
+# Diretório de saída personalizado
+python main.py --output-dir ./meus-relatorios
 
-# Acesse os resultados
-python3 -m http.server 8000
-# http://localhost:8000/portal_sesa_2025.html
+# Saída detalhada para diagnóstico
+python main.py --verbose
+
+# Ajuda completa
+python main.py --help
 ```
 
-### 🔍 **Solução de Problemas**
-1. **Erro nos arquivos de entrada**: Verificar se estão na pasta `Dados Brutos/`
-2. **Erro de dependências**: Executar `pip install -r requirements.txt`
-3. **Timeout no web scraping**: Normal para títulos não críticos
-4. **Dados inconsistentes**: Verificar formato CSV e encoding UTF-8
+## 📋 Pré-requisitos Simples
 
-### 📖 **Documentação**
-1. **Este README**: Visão geral e instruções principais
-2. **Logs do orquestrador**: Acompanhamento detalhado da execução
-3. **Comentários nos scripts**: Documentação técnica inline
-4. **Outputs dos scripts**: Mensagens informativas durante execução
+1. **Arquivo do Google Analytics**: Coloque em `data/raw/` ou `Dados Brutos/`
+   - Nome deve conter "Páginas_e_telas"
+   - Formato CSV
+
+2. **Arquivo de conteúdo** (opcional): Metadados das páginas
+   - Nome deve conter "CONTEÚDO"  
+   - Formato CSV
+
+3. **Python 3.8+** com dependências instaladas
+
+## 📊 Relatórios Gerados Automaticamente
+
+### 1. **Relatório HTML Completo**
+- **Arquivo**: `relatorio_ascom_sesa_{ano}.html`
+- **Conteúdo**: Análise completa com gráficos integrados
+- **Uso**: Documento executivo para ASCOM
+
+### 2. **Dashboard Interativo**  
+- **Arquivo**: `dashboard_sesa_{ano}.html`
+- **Conteúdo**: Interface moderna com filtros dinâmicos
+- **Uso**: Monitoramento em tempo real
+
+### 3. **Apresentação Executiva**
+- **Arquivo**: `apresentacao_relatorio_ascom_sesa_{ano}.html`
+- **Conteúdo**: Slides profissionais com Reveal.js
+- **Uso**: Apresentações para gestão
+
+### 4. **Dados Processados** (pasta `data/processed/`)
+- Rankings por diferentes critérios
+- Análises segmentadas por área
+- Estatísticas consolidadas
+- Metadados de qualidade
+
+## 🔧 Configuração Centralizada
+
+### Personalização Fácil
+
+Edite [`config/settings.py`](config/settings.py) para ajustar:
+
+```python
+# Cores da identidade visual
+GOVERNMENT_COLORS = {
+    'verde_primario': '#00b894',
+    'laranja': '#fd7900',
+    # ...
+}
+
+# Configurações do ETL
+ETL_CONFIG = {
+    'top_content_limit': 20,        # Quantas páginas fazer scraping
+    'scraping_timeout': 30,         # Timeout em segundos
+    'similarity_threshold': 0.8,    # Limiar para duplicatas
+}
+
+# URLs e recursos
+ASSETS = {
+    'logo_sesa': "URL_DO_LOGO",
+    'base_url': "https://www.saude.ce.gov.br"
+}
+```
+
+## 🔄 Pipeline ETL Robusto
+
+### Detecção Automática
+- ✅ **Ano dos dados**: Extraído automaticamente do CSV
+- ✅ **Arquivos de entrada**: Busca inteligente nos diretórios
+- ✅ **Encoding**: Tenta múltiplos encodings automaticamente
+- ✅ **Validação**: Verifica estrutura e integridade dos dados
+
+### Processamento Inteligente  
+- ✅ **Limpeza automática**: Remove duplicatas e dados inválidos
+- ✅ **Web scraping**: Busca títulos reais das páginas (top 20)
+- ✅ **Categorização**: Classifica conteúdo por área automaticamente
+- ✅ **Métricas derivadas**: Calcula engajamento e scores de performance
+
+### Saída Estruturada
+- ✅ **Rankings automáticos**: Por visualizações, engajamento e eventos
+- ✅ **Análises segmentadas**: Por área, período e responsável
+- ✅ **Controle de qualidade**: Métricas de completude e integridade
+
+## 📈 Métricas e Insights
+
+### KPIs Principais
+- **📄 Total de Pautas**: Conteúdos únicos publicados
+- **👀 Visualizações Totais**: Alcance total da comunicação
+- **👥 Usuários Únicos**: Audiência real atingida
+- **💬 Taxa de Engajamento**: Interação vs visualização
+- **🏆 Performance Score**: Métrica combinada de sucesso
+
+### Análises Automáticas
+- **🎯 Top Conteúdos**: Rankings por diferentes critérios
+- **📊 Performance por Área**: Vigilância, Atenção Primária, etc.
+- **📅 Tendências Temporais**: Evolução ao longo do tempo
+- **🔍 Insights Estratégicos**: Padrões e oportunidades identificados
+
+## 🛠️ Para Desenvolvedores
+
+### Arquitetura Modular
+
+O sistema foi completamente refatorado para ser:
+
+- **Extensível**: Fácil adicionar novos tipos de relatório
+- **Manutenível**: Código organizado e documentado
+- **Testável**: Módulos independentes e validação robusta
+- **Configurável**: Parâmetros centralizados e flexíveis
+
+### Exemplo de Extensão
+
+```python
+from src.reports.base import ReportBase
+
+class MeuRelatorioCustom(ReportBase):
+    def generate_content(self):
+        # Lógica do seu relatório
+        return self.meu_html_customizado()
+    
+    def get_output_filename(self):
+        return f"meu_relatorio_{self.year}.html"
+
+# Uso
+relatorio = MeuRelatorioCustom(2025)
+relatorio.execute()
+```
+
+## 🔍 Solução de Problemas
+
+### Problemas Comuns
+
+**❌ "Arquivo do Google Analytics não encontrado"**
+```bash
+# Verifique se o arquivo está nos locais corretos:
+data/raw/Páginas_e_telas_*.csv
+# ou
+Dados Brutos/Páginas_e_telas_*.csv
+```
+
+**❌ "Erro de encoding no arquivo"**
+- O sistema detecta automaticamente UTF-8, Latin1 e CP1252
+- Se persistir, converta manualmente para UTF-8
+
+**❌ "Dados processados não encontrados" (ao usar --reports-only)**
+```bash
+# Execute o ETL primeiro:
+python main.py --etl-only
+```
+
+### Diagnóstico Completo
+
+```bash
+# Para análise detalhada de problemas:
+python main.py --verbose
+```
+
+## 🎯 Início Rápido
+
+**Para começar agora mesmo:**
+
+1. **Clone o projeto**
+2. **Instale dependências**: `pip install -r requirements.txt`
+3. **Coloque dados CSV**: em `data/raw/` 
+4. **Execute**: `python main.py`
+5. **Veja resultados**: em `output/`
+
+**✅ Sistema pronto para execução anual automática!**
 
 ---
 
-**Sistema desenvolvido para a Secretaria da Saúde do Ceará**  
-*Análise de Performance Digital • 2025*
+## 📞 Suporte Técnico
+
+- **ASCOM SESA**: Assessoria de Comunicação
+- **Versão**: 2.0.0 (Refatorada)
+- **Compatibilidade**: Python 3.8+
+- **Última atualização**: Janeiro 2026
+
+> 💡 **Dica**: Use `python main.py --verbose` para diagnósticos detalhados

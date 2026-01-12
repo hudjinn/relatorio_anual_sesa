@@ -63,13 +63,13 @@ def carregar_dados():
     try:
         dados['processados'] = pd.read_csv(f"{base_path}dados_processados.csv")
         
-        # Gera rankings diretamente dos dados para consistência com dashboard
+        # Gera rankings diretamente dos dados para garantir consistência total
         df = dados['processados']
         
-        # Top pautas mais vistas (todas, não apenas vinculadas)
+        # Top pautas mais vistas (usando mesma lógica do portal principal)
         dados['top_pautas'] = df.nlargest(10, 'visualizacoes')[['titulo', 'visualizacoes']]
         
-        # Top pautas com mais eventos
+        # Top pautas com mais eventos (usando mesma lógica)
         dados['top_eventos'] = df.nlargest(10, 'eventos')[['titulo', 'eventos']]
         
         # Análise mensal - visualizações por mês de publicação
@@ -356,7 +356,7 @@ def gerar_reveal_js(dados, stats_text):
                     <h3>Visão Geral do Período</h3>
                     <div class="stats-grid">
                         <div class="stat-card">
-                            <div class="stat-number">{stats.get('total_registros', '914')}</div>
+                            <div class="stat-number">{stats.get('total_registros', len(dados['processados']))}</div>
                             <div class="stat-label">Total de Pautas Publicadas</div>
                         </div>
                         <div class="stat-card">
@@ -416,7 +416,7 @@ def gerar_reveal_js(dados, stats_text):
                     <h3>Principais Insights de Comunicação</h3>
                     <div style="font-size: 1.3rem; line-height: 1.8; text-align: left;">
                         <ul>
-                            <li><strong>Alto Volume de Publicações:</strong> 914 pautas únicas ao longo do ano</li>
+                            <li><strong>Alto Volume de Publicações:</strong> {len(dados['processados'])} pautas únicas ao longo do ano</li>
                             <li><strong>Engajamento Significativo:</strong> 271K+ visualizações totais</li>
                             <li><strong>Diversidade de Temas:</strong> Cobertura ampla de áreas da saúde pública</li>
                             <li><strong>Interesse Público:</strong> Temas preventivos têm maior alcance</li>

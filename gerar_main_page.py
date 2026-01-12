@@ -24,9 +24,11 @@ def carregar_dados():
         # Carrega dados processados
         dados_processados = pd.read_csv(f"{base_path}dados_processados.csv")
         
-        # Carrega rankings
-        top_pautas_vistas = pd.read_csv(f"{base_path}ranking_mais_vistas.csv")
-        top_pautas_eventos = pd.read_csv(f"{base_path}ranking_mais_eventos.csv")
+        # Gera rankings diretamente dos dados para garantir consistência
+        top_pautas_vistas = dados_processados.nlargest(10, 'visualizacoes')[['titulo', 'visualizacoes']].reset_index(drop=True)
+        top_pautas_eventos = dados_processados.nlargest(10, 'eventos')[['titulo', 'eventos']].reset_index(drop=True)
+        
+        # Carrega análises pré-processadas
         analise_mensal = pd.read_csv(f"{base_path}analise_por_mes.csv")
         analise_areas = pd.read_csv(f"{base_path}analise_por_area.csv")
         analise_reporters = pd.read_csv(f"{base_path}analise_por_reporter.csv")
@@ -264,17 +266,21 @@ TOP 10 PAUTAS MAIS VISTAS:
     
     return clipboard_text
 
-def gerar_graficos_dashboard(df):
+def gerar_graficos_dashboard(df, dados_rankings=None):
     """Gera todos os gráficos do dashboard"""
     print("Gerando gráficos do dashboard...")
     graficos = {}
     
     df_2025 = df[df['vinculado'] == True].copy()
     
-    # 1. Top 10 Pautas mais vistas
-    top_pautas = df.nlargest(10, 'visualizacoes')[['titulo', 'visualizacoes']]
+    # 1. Top 10 Pautas mais vistas (usa dados já calculados se disponível, senão calcula)
+    if dados_rankings and 'top_pautas_vistas' in dados_rankings:
+        top_pautas_data = dados_rankings['top_pautas_vistas']
+    else:
+        top_pautas_data = df.nlargest(10, 'visualizacoes')[['titulo', 'visualizacoes']]
+        
     graficos['top_pautas_vistas'] = criar_grafico_barras(
-        top_pautas, 
+        top_pautas_data, 
         'Top 10 Pautas Mais Vistas em 2025',
         'Pauta', 'Visualizações', 10
     )
@@ -379,6 +385,10 @@ def gerar_conteudo_relatorio(dados):
         rank_class = "top-3" if i < 3 else ""
         title = row['titulo'][:80] + '...' if len(row['titulo']) > 80 else row['titulo']
         
+        # Busca as visualizações no ranking de pautas vistas para este título
+        views_row = dados['dados_processados'][dados['dados_processados']['titulo'] == row['titulo']]
+        visualizacoes = views_row['visualizacoes'].iloc[0] if len(views_row) > 0 else 0
+        
         # Busca tempo de engajamento real dos dados processados
         tempo_eng_row = dados['dados_processados'][dados['dados_processados']['titulo'] == row['titulo']]
         tempo_eng = tempo_eng_row['tempo_engajamento'].iloc[0] if len(tempo_eng_row) > 0 else 60
@@ -391,7 +401,7 @@ def gerar_conteudo_relatorio(dados):
                                     <td class="title-cell">
                                         <strong>{title}</strong>
                                     </td>
-                                    <td class="number-cell">{int(row['visualizacoes']):,}</td>
+                                    <td class="number-cell">{int(visualizacoes):,}</td>
                                     <td class="number-cell events">{int(row['eventos']):,}</td>
                                     <td class="number-cell engagement">{tempo_eng:.0f}s</td>
                                 </tr>
@@ -1695,7 +1705,7 @@ def main():
         return
     
     # Gera gráficos do dashboard
-    graficos_dashboard = gerar_graficos_dashboard(dados['dados_processados'])
+    graficos_dashboard = gerar_graficos_dashboard(dados['dados_processados'], dados)
     
     # Gera conteúdo do relatório
     conteudo_relatorio = gerar_conteudo_relatorio(dados)

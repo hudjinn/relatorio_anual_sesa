@@ -201,7 +201,7 @@ def gerar_todos_graficos(df):
     # Filtra apenas dados de 2025 vinculados
     df_2025 = df[df['vinculado'] == True].copy()
     
-    # 1. Top 10 Pautas mais vistas em 2025
+    # 1. Top 10 Pautas mais vistas em 2025 (usando todos os dados para consistência)
     top_pautas = df.nlargest(10, 'visualizacoes')[['titulo', 'visualizacoes']]
     graficos['top_pautas_vistas'] = criar_grafico_barras(
         top_pautas, 
